@@ -1,0 +1,8 @@
+# robots.txt for solvepersonaltraining.com.au
+User-agent: *
+Allow: /
+
+# Website source files, not pages for visitors
+Disallow: /_dev/
+
+Sitemap: https://solvepersonaltraining.com.au/sitemap.xml
