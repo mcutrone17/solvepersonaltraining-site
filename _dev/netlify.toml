@@ -1,0 +1,37 @@
+# Solve Personal Training — Netlify build config
+#
+# ENQUIRY FORM
+# The contact form is a Netlify Form named "enquiry". Netlify detects it from
+# the static markup in dist/contact.html at deploy time — no extra config here.
+# The recipient is set once in the UI and is NOT in this file:
+#   Site configuration → Forms → Form notifications → Add notification
+#   → Email notification → form: enquiry → to: max@solvepersonaltraining.com.au
+# Until that notification exists, submissions are still captured and visible
+# under Forms → enquiry, they just don't email anyone.
+#
+# fetch-reviews.mjs pulls live Google reviews and writes reviews.json,
+# then build.js bakes them into the static HTML. If GOOGLE_MAPS_API_KEY
+# isn't set the fetch exits cleanly and the build uses labelled samples,
+# so a missing key never breaks a deploy.
+[build]
+  command = "node fetch-reviews.mjs && node build.js"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Reviews only change when someone posts one. Rather than calling the Places
+# API on every pageview, refresh them with a scheduled rebuild:
+#   Site settings → Build & deploy → Build hooks → create a hook,
+#   then trigger it weekly (Netlify scheduled functions, GitHub Actions cron,
+#   or any cron service). Weekly is plenty for a studio this size.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
