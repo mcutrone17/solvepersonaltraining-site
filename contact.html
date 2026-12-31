@@ -4,6 +4,7 @@
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-8VGTHFC7DD"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-8VGTHFC7DD");</script>
+<script defer src="/js/enquiry-tracking.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contact & Book a Free Consult | Solve PT Brookvale</title>
@@ -973,19 +974,13 @@ section{padding:clamp(56px,7vw,104px) 0;background:var(--ivory-soft)}
 <script>
 /* Enquiry form submit.
 
-   The visitor is meant to LAND ON /thanks after submitting — a real page view,
-   not an inline message. That distinct URL is what makes the enquiry trackable
-   as a conversion in GA4 and Google Ads, and it gives people something they can
-   screenshot or go back to.
+   Sends the form to FormSubmit in the background, which emails it to
+   max@solvepersonaltraining.com.au, then shows the inline "Thanks" message.
+   On success it also records a generate_lead event in Google Analytics
+   (see /js/enquiry-tracking.js).
 
-   So on the live site this does nothing at all: it returns true, the browser
-   POSTs the form natively, Netlify stores the submission, emails it on, and
-   303-redirects to the form's action (/thanks). No JavaScript in the path means
-   nothing to break.
-
-   The one exception is the offline single-file review copy opened from disk,
-   where there is no server to POST to. There we show the inline confirmation
-   so the client can still walk the whole journey. */
+   If the background send fails, the form posts normally to FormSubmit and the
+   visitor lands on /thanks?sent=1, where the same event is recorded. */
 function solveSubmit(e, form) {
   if (!window.fetch) return true;
   e.preventDefault();
@@ -998,6 +993,7 @@ function solveSubmit(e, form) {
   }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
     .then(function (res) {
       if (!res.ok && !(res.d && res.d.success)) throw new Error('send-failed');
+      try { if (window.solveTrackLead) window.solveTrackLead(form, 'form'); } catch (err) {}
       form.style.display = 'none';
       var done = document.getElementById('form-done');
       done.style.display = 'block';
@@ -1005,6 +1001,11 @@ function solveSubmit(e, form) {
     }).catch(function () {
       if (btn) { btn.disabled = false; btn.style.opacity = ''; }
       form.removeAttribute('onsubmit');
+      // Land on /thanks?sent=1 afterwards, so GA4 can still count the enquiry.
+      var next = document.createElement('input');
+      next.type = 'hidden'; next.name = '_next';
+      next.value = 'https://solvepersonaltraining.com.au/thanks?sent=1';
+      form.appendChild(next);
       form.action = 'https://formsubmit.co/max@solvepersonaltraining.com.au';
       form.submit();
     });
