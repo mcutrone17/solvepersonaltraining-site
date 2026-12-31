@@ -124,16 +124,6 @@ fs.writeFileSync(`${out}/thanks.html`, page({
 }));
 
 // ---------------------------------------------------------------
-// 1c. /free-week — Strong Through Menopause lead magnet booking page.
-// Campaign-only: not in NAV, the sitemap or the single-file review copy.
-// ---------------------------------------------------------------
-{
-  const { default: freeWeek } = await import('./src/freeweek.js');
-  fs.writeFileSync(`${out}/free-week.html`, freeWeek);
-  console.log('· free-week: campaign page written (noindex, not in sitemap)');
-}
-
-// ---------------------------------------------------------------
 // 2. Single-file build — every page in one document, hash-routed
 // ---------------------------------------------------------------
 const ROUTE = { home: 'home', semi: 'semi-private', one: 'personal-training', nutri: 'weight-loss',
